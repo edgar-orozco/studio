@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { useObjects } from '@/hooks/use-objects';
-import type { TrackableObject } from '@/lib/types';
+import type { TrackableObject, SubObject } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetDescription } from '@/components/ui/sheet';
@@ -15,6 +15,11 @@ import QrScanner from '@/components/qr-scanner';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 
+interface SearchResult {
+  object: TrackableObject;
+  matchingSubObjects: number;
+}
+
 export default function Home() {
   const { objects, addObject, deleteObject, isLoaded } = useObjects();
   const [searchQuery, setSearchQuery] = useState('');
@@ -24,16 +29,36 @@ export default function Home() {
   const [selectedObject, setSelectedObject] = useState<TrackableObject | null>(null);
   const { toast } = useToast();
 
-  const filteredObjects = useMemo(() => {
-    return objects.filter(obj => {
-      const searchLower = searchQuery.toLowerCase();
-      const tagsLower = tagQuery.toLowerCase().split(',').map(t => t.trim()).filter(Boolean);
+  const filteredObjects: SearchResult[] = useMemo(() => {
+    if (!searchQuery && !tagQuery) {
+      return objects.map(obj => ({ object: obj, matchingSubObjects: 0 }));
+    }
 
-      const matchesDescription = obj.description.toLowerCase().includes(searchLower) || obj.name.toLowerCase().includes(searchLower);
-      const matchesTags = tagsLower.length === 0 || tagsLower.every(t => obj.tags.some(ot => ot.toLowerCase().includes(t)));
+    const searchLower = searchQuery.toLowerCase();
+    const tagsLower = tagQuery.toLowerCase().split(',').map(t => t.trim()).filter(Boolean);
+    const hasTagQuery = tagsLower.length > 0;
 
-      return matchesDescription && matchesTags;
-    });
+    return objects
+      .map(obj => {
+        const matchesDescription = (obj: TrackableObject | SubObject) =>
+          !searchQuery || obj.name.toLowerCase().includes(searchLower) || obj.description.toLowerCase().includes(searchLower);
+
+        const matchesTags = (obj: TrackableObject | SubObject) =>
+          !hasTagQuery || tagsLower.every(t => obj.tags.some(ot => ot.toLowerCase().includes(t)));
+
+        const isParentMatch = matchesDescription(obj) && matchesTags(obj);
+
+        const matchingSubObjects = (obj.subObjects || []).filter(subObj =>
+          matchesDescription(subObj) && matchesTags(subObj)
+        );
+
+        if (isParentMatch || matchingSubObjects.length > 0) {
+          return { object: obj, matchingSubObjects: isParentMatch ? -1 : matchingSubObjects.length };
+        }
+
+        return null;
+      })
+      .filter((result): result is SearchResult => result !== null);
   }, [objects, searchQuery, tagQuery]);
 
   const handleScannedId = (id: string) => {
@@ -138,8 +163,13 @@ export default function Home() {
           </div>
         ) : filteredObjects.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {filteredObjects.map(obj => (
-              <ObjectCard key={obj.id} object={obj} onSelect={() => setSelectedObject(obj)} />
+            {filteredObjects.map(({ object, matchingSubObjects }) => (
+              <ObjectCard 
+                key={object.id} 
+                object={object} 
+                onSelect={() => setSelectedObject(object)}
+                matchCount={matchingSubObjects}
+              />
             ))}
           </div>
         ) : (
