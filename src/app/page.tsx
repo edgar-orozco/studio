@@ -68,8 +68,8 @@ export default function Home() {
       setSelectedObject(foundObject);
     } else {
       toast({
-        title: "Object Not Found",
-        description: "No object with the scanned QR code exists in your collection.",
+        title: "Objeto No Encontrado",
+        description: "No existe ningún objeto con el código QR escaneado en tu colección.",
         variant: "destructive"
       });
     }
@@ -91,14 +91,14 @@ export default function Home() {
             <SheetTrigger asChild>
               <Button>
                 <PlusCircle className="mr-2 h-4 w-4" />
-                Add Object
+                Agregar Objeto
               </Button>
             </SheetTrigger>
             <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
               <SheetHeader>
-                <SheetTitle>Add a New Object</SheetTitle>
+                <SheetTitle>Agregar un Nuevo Objeto</SheetTitle>
                 <SheetDescription>
-                  Capture a photo, describe your item, and add tags to keep it organized.
+                  Toma una foto, describe tu artículo y agrega etiquetas para mantenerlo organizado.
                 </SheetDescription>
               </SheetHeader>
               <ObjectForm 
@@ -114,12 +114,12 @@ export default function Home() {
 
       <main className="flex-1 container mx-auto p-4 md:p-6">
         <div className="mb-8 bg-card p-6 rounded-lg shadow-sm">
-          <h2 className="text-2xl font-semibold mb-4">Find Your Things</h2>
+          <h2 className="text-2xl font-semibold mb-4">Encuentra Tus Cosas</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
-                placeholder="Search by name or description..."
+                placeholder="Buscar por nombre o descripción..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 className="pl-10"
@@ -127,7 +127,7 @@ export default function Home() {
             </div>
             <div className="relative">
               <Input
-                placeholder="Filter by tags (e.g. kitchen, tools)"
+                placeholder="Filtrar por etiquetas (ej. cocina, herramientas)"
                 value={tagQuery}
                 onChange={e => setTagQuery(e.target.value)}
               />
@@ -136,12 +136,12 @@ export default function Home() {
               <DialogTrigger asChild>
                 <Button variant="outline" className="w-full">
                   <QrCode className="mr-2 h-4 w-4" />
-                  Scan QR Code
+                  Escanear Código QR
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-md">
                 <DialogHeader>
-                  <DialogTitle>Scan QR Code</DialogTitle>
+                  <DialogTitle>Escanear Código QR</DialogTitle>
                 </DialogHeader>
                 <QrScanner onScan={handleScannedId} />
               </DialogContent>
@@ -174,7 +174,7 @@ export default function Home() {
           </div>
         ) : (
           <div className="text-center py-16">
-            <p className="text-muted-foreground">No objects found. Try adjusting your search or add a new one!</p>
+            <p className="text-muted-foreground">No se encontraron objetos. ¡Intenta ajustar tu búsqueda o agrega uno nuevo!</p>
           </div>
         )}
       </main>

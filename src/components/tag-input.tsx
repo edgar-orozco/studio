@@ -11,7 +11,7 @@ interface TagInputProps {
   placeholder?: string;
 }
 
-export default function TagInput({ value, onChange, placeholder = "Add tags and press Enter..." }: TagInputProps) {
+export default function TagInput({ value, onChange, placeholder = "Agrega etiquetas y presiona Enter..." }: TagInputProps) {
   const [inputValue, setInputValue] = useState('');
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {

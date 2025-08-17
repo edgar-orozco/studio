@@ -5,7 +5,7 @@ import ServiceWorkerRegistrar from '@/components/service-worker-registrar';
 
 export const metadata: Metadata = {
   title: 'QR Track',
-  description: 'Track your objects with QR codes, even offline.',
+  description: 'Rastrea tus objetos con códigos QR, incluso sin conexión.',
 };
 
 export default function RootLayout({
@@ -14,7 +14,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="es">
       <head>
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#00BFFF" />

@@ -49,15 +49,15 @@ function QRCodeDisplay({ object }: { object: TrackableObject }) {
                 doc.addImage(base64data, 'PNG', 65, 40, 80, 80);
                 doc.save(`qr-code-${object.id}.pdf`);
                  toast({
-                    title: "PDF Downloaded",
-                    description: "QR Code PDF has been saved.",
+                    title: "PDF Descargado",
+                    description: "El PDF del Código QR ha sido guardado.",
                 });
             };
         } catch (error) {
             console.error("Failed to download PDF", error);
             toast({
                 title: "Error",
-                description: "Could not download the QR Code as a PDF.",
+                description: "No se pudo descargar el Código QR como PDF.",
                 variant: "destructive"
             });
         }
@@ -68,10 +68,10 @@ function QRCodeDisplay({ object }: { object: TrackableObject }) {
             <Image src={qrUrl} alt="QR Code" width={200} height={200} unoptimized />
             <div className="flex items-center gap-4 mt-2">
                 <Button variant="link" asChild>
-                    <a href={qrUrl} download={`qr-code-${object.id}.png`}>Download PNG</a>
+                    <a href={qrUrl} download={`qr-code-${object.id}.png`}>Descargar PNG</a>
                 </Button>
                 <Button variant="link" onClick={handleDownloadPdf}>
-                    Download PDF
+                    Descargar PDF
                 </Button>
             </div>
         </div>
@@ -103,19 +103,19 @@ function SubObjectCard({ subObject, parentId, onDelete }: { subObject: SubObject
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="destructive" size="sm" className="w-full mt-4">
-              <Trash2 className="mr-2 h-4 w-4" /> Delete
+              <Trash2 className="mr-2 h-4 w-4" /> Eliminar
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+              <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
               <AlertDialogDescription>
-                This action cannot be undone. This will permanently delete the sub-object "{subObject.name}".
+                Esta acción no se puede deshacer. Esto eliminará permanentemente el sub-objeto "{subObject.name}".
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={onDelete}>Delete</AlertDialogAction>
+              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <AlertDialogAction onClick={onDelete}>Eliminar</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
@@ -139,7 +139,7 @@ export default function ObjectDetails({ object, onDelete, onClose }: ObjectDetai
       <DialogHeader>
         <DialogTitle>{object.name}</DialogTitle>
         <DialogDescription>
-          Added on {new Date(object.createdAt).toLocaleDateString()}
+          Agregado el {new Date(object.createdAt).toLocaleDateString()}
         </DialogDescription>
       </DialogHeader>
       <div className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-6">
@@ -158,19 +158,19 @@ export default function ObjectDetails({ object, onDelete, onClose }: ObjectDetai
 
         <div>
           <div className="flex justify-between items-center mb-4">
-            <h3 className="text-lg font-semibold">Sub-Objects</h3>
+            <h3 className="text-lg font-semibold">Sub-Objetos</h3>
              <Dialog open={isAddSheetOpen} onOpenChange={setAddSheetOpen}>
               <DialogTrigger asChild>
                 <Button size="sm">
                   <PlusCircle className="mr-2 h-4 w-4" />
-                  Add Sub-Object
+                  Agregar Sub-objeto
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
-                  <DialogTitle>Add a New Sub-Object</DialogTitle>
+                  <DialogTitle>Agregar un Nuevo Sub-objeto</DialogTitle>
                   <DialogDescription>
-                    Add an item that is inside "{object.name}".
+                    Agrega un artículo que esté dentro de "{object.name}".
                   </DialogDescription>
                 </DialogHeader>
                 <ObjectForm 
@@ -189,8 +189,8 @@ export default function ObjectDetails({ object, onDelete, onClose }: ObjectDetai
             </div>
           ) : (
             <div className="text-center py-8 text-sm text-muted-foreground bg-muted/50 rounded-lg">
-              <p>No sub-objects yet.</p>
-              <p>Add items inside "{object.name}" to keep track of them.</p>
+              <p>Aún no hay sub-objetos.</p>
+              <p>Agrega artículos dentro de "{object.name}" para llevar un registro.</p>
             </div>
           )}
         </div>
@@ -199,22 +199,22 @@ export default function ObjectDetails({ object, onDelete, onClose }: ObjectDetai
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="destructive" size="sm">
-                  <Trash2 className="mr-2 h-4 w-4" /> Delete Parent Object
+                  <Trash2 className="mr-2 h-4 w-4" /> Eliminar Objeto Padre
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                  <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This action cannot be undone. This will permanently delete the object "{object.name}" and all its sub-objects.
+                    Esta acción no se puede deshacer. Esto eliminará permanentemente el objeto "{object.name}" y todos sus sub-objetos.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
                   <AlertDialogAction onClick={() => {
                     onDelete();
                     onClose();
-                  }}>Delete</AlertDialogAction>
+                  }}>Eliminar</AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>

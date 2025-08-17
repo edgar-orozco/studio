@@ -13,10 +13,10 @@ import TagInput from './tag-input';
 import Image from 'next/image';
 
 const formSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters.").max(50),
-  description: z.string().min(5, "Description is too short.").max(500),
-  tags: z.array(z.string()).min(1, "Please add at least one tag."),
-  imageBase64: z.string().min(1, "Please capture an image."),
+  name: z.string().min(2, "El nombre debe tener al menos 2 caracteres.").max(50),
+  description: z.string().min(5, "La descripción es muy corta.").max(500),
+  tags: z.array(z.string()).min(1, "Por favor agrega al menos una etiqueta."),
+  imageBase64: z.string().min(1, "Por favor captura una imagen."),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -67,15 +67,15 @@ export default function ObjectForm({ onSave, isSubObjectForm = false }: ObjectFo
           name="imageBase64"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{isSubObjectForm ? 'Sub-Object' : 'Object'} Photo</FormLabel>
+              <FormLabel>Foto del {isSubObjectForm ? 'Sub-objeto' : 'Objeto'}</FormLabel>
               <FormControl>
                 <div className="relative w-full h-48 border-2 border-dashed rounded-lg flex justify-center items-center text-muted-foreground hover:border-primary transition-colors bg-muted/50">
                   {imagePreview ? (
-                    <Image src={imagePreview} alt="Object preview" fill className="object-contain rounded-lg p-1" />
+                    <Image src={imagePreview} alt="Vista previa del objeto" fill className="object-contain rounded-lg p-1" />
                   ) : (
                     <div className="text-center">
                       <ImageIcon className="mx-auto h-12 w-12" />
-                      <p>Click to upload or take a photo</p>
+                      <p>Haz clic para subir o tomar una foto</p>
                     </div>
                   )}
                   <Input
@@ -97,9 +97,9 @@ export default function ObjectForm({ onSave, isSubObjectForm = false }: ObjectFo
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{isSubObjectForm ? 'Sub-Object' : 'Object'} Name</FormLabel>
+              <FormLabel>Nombre del {isSubObjectForm ? 'Sub-objeto' : 'Objeto'}</FormLabel>
               <FormControl>
-                <Input placeholder={isSubObjectForm ? "e.g. Winter Clothes" : "e.g. My Favorite Mug"} {...field} />
+                <Input placeholder={isSubObjectForm ? "ej. Ropa de Invierno" : "ej. Mi Taza Favorita"} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -111,9 +111,9 @@ export default function ObjectForm({ onSave, isSubObjectForm = false }: ObjectFo
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Description</FormLabel>
+              <FormLabel>Descripción</FormLabel>
               <FormControl>
-                <Textarea placeholder={isSubObjectForm ? "Describe the item." : "Describe the object and where you usually keep it."} {...field} />
+                <Textarea placeholder={isSubObjectForm ? "Describe el artículo." : "Describe el objeto y dónde lo guardas usualmente."} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -125,7 +125,7 @@ export default function ObjectForm({ onSave, isSubObjectForm = false }: ObjectFo
           name="tags"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Tags</FormLabel>
+              <FormLabel>Etiquetas</FormLabel>
               <FormControl>
                 <TagInput value={field.value} onChange={field.onChange} />
               </FormControl>
@@ -135,7 +135,7 @@ export default function ObjectForm({ onSave, isSubObjectForm = false }: ObjectFo
         />
 
         <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-          Save {isSubObjectForm ? 'Sub-Object' : 'Object'}
+          Guardar {isSubObjectForm ? 'Sub-objeto' : 'Objeto'}
         </Button>
       </form>
     </Form>

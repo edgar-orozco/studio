@@ -16,7 +16,7 @@ export default function QrScanner({ onScan }: QrScannerProps) {
 
   useEffect(() => {
     if (!('BarcodeDetector' in window)) {
-      setError("QR code scanning is not supported by your browser. Try updating it or use a different browser.");
+      setError("El escaneo de códigos QR no es compatible con tu navegador. Intenta actualizarlo o usa un navegador diferente.");
       return;
     }
 
@@ -29,7 +29,7 @@ export default function QrScanner({ onScan }: QrScannerProps) {
           const barcodes = await barcodeDetector.detect(videoRef.current);
           if (barcodes.length > 0) {
             onScan(barcodes[0].rawValue);
-            toast({ title: "QR Code Scanned!", description: `Found object ID.` });
+            toast({ title: "¡Código QR Escaneado!", description: `ID de objeto encontrado.` });
             if (videoRef.current?.srcObject) {
               (videoRef.current.srcObject as MediaStream).getTracks().forEach(track => track.stop());
             }
@@ -52,7 +52,7 @@ export default function QrScanner({ onScan }: QrScannerProps) {
       })
       .catch(err => {
         console.error("Error accessing camera:", err);
-        setError("Could not access camera. Please grant permission and try again.");
+        setError("No se pudo acceder a la cámara. Por favor, otorga el permiso y vuelve a intentarlo.");
       });
 
     return () => {
@@ -80,7 +80,7 @@ export default function QrScanner({ onScan }: QrScannerProps) {
           </div>
         }
       </div>
-       <p className="text-sm text-muted-foreground">Point your camera at a QR code.</p>
+       <p className="text-sm text-muted-foreground">Apunta tu cámara a un código QR.</p>
     </div>
   );
 }

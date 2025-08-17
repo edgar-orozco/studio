@@ -20,7 +20,7 @@ export function useObjects() {
       console.error("Failed to load objects from local storage", error);
       toast({
         title: "Error",
-        description: "Could not load saved objects.",
+        description: "No se pudieron cargar los objetos guardados.",
         variant: "destructive"
       });
     }
@@ -35,7 +35,7 @@ export function useObjects() {
        console.error("Failed to save objects to local storage", error);
        toast({
         title: "Error",
-        description: "Could not save objects. Your changes might be lost.",
+        description: "No se pudieron guardar los objetos. Tus cambios podrían perderse.",
         variant: "destructive"
       });
     }
@@ -51,8 +51,8 @@ export function useObjects() {
     const newObjects = [objectWithId, ...objects];
     saveObjects(newObjects);
     toast({
-      title: "Object Saved",
-      description: `"${objectWithId.name}" has been added to your collection.`,
+      title: "Objeto Guardado",
+      description: `"${objectWithId.name}" ha sido agregado a tu colección.`,
     });
     return objectWithId;
   }, [objects, saveObjects, toast]);
@@ -67,8 +67,8 @@ export function useObjects() {
       const newObjects = objects.filter(obj => obj.id !== id);
       saveObjects(newObjects);
       toast({
-        title: "Object Deleted",
-        description: `"${objectToDelete.name}" has been removed.`,
+        title: "Objeto Eliminado",
+        description: `"${objectToDelete.name}" ha sido eliminado.`,
       });
     }
   }, [objects, getObjectById, saveObjects, toast]);
@@ -89,13 +89,13 @@ export function useObjects() {
     });
     saveObjects(newObjects);
     toast({
-      title: "Sub-object Added",
-      description: `"${newSubObject.name}" has been added.`,
+      title: "Sub-objeto Agregado",
+      description: `"${newSubObject.name}" ha sido agregado.`,
     });
   }, [objects, saveObjects, toast]);
 
   const deleteSubObject = useCallback((parentId: string, subObjectId: string) => {
-    let subObjectName = 'sub-object';
+    let subObjectName = 'sub-objeto';
     const newObjects = objects.map(obj => {
       if (obj.id === parentId) {
         const subObjectToDelete = obj.subObjects?.find(so => so.id === subObjectId);
@@ -111,8 +111,8 @@ export function useObjects() {
     });
     saveObjects(newObjects);
     toast({
-      title: "Sub-object Deleted",
-      description: `"${subObjectName}" has been removed.`,
+      title: "Sub-objeto Eliminado",
+      description: `"${subObjectName}" ha sido eliminado.`,
     });
   }, [objects, saveObjects, toast]);
 
