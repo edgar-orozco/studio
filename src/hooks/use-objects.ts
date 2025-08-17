@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from 'react';
-import type { TrackableObject } from '@/lib/types';
+import type { TrackableObject, SubObject } from '@/lib/types';
 import { useToast } from './use-toast';
 
 const STORAGE_KEY = 'qr-track-objects';
@@ -46,6 +46,7 @@ export function useObjects() {
       ...newObjectData,
       id: self.crypto.randomUUID(),
       createdAt: new Date().toISOString(),
+      subObjects: [],
     };
     const newObjects = [objectWithId, ...objects];
     saveObjects(newObjects);
@@ -72,5 +73,48 @@ export function useObjects() {
     }
   }, [objects, getObjectById, saveObjects, toast]);
 
-  return { objects, addObject, getObjectById, deleteObject, isLoaded, setObjects: saveObjects };
+  const addSubObject = useCallback((parentId: string, subObjectData: Omit<SubObject, 'id'>) => {
+    const newSubObject: SubObject = {
+      ...subObjectData,
+      id: self.crypto.randomUUID(),
+    };
+    const newObjects = objects.map(obj => {
+      if (obj.id === parentId) {
+        return {
+          ...obj,
+          subObjects: [...(obj.subObjects || []), newSubObject]
+        };
+      }
+      return obj;
+    });
+    saveObjects(newObjects);
+    toast({
+      title: "Sub-object Added",
+      description: `"${newSubObject.name}" has been added.`,
+    });
+  }, [objects, saveObjects, toast]);
+
+  const deleteSubObject = useCallback((parentId: string, subObjectId: string) => {
+    let subObjectName = 'sub-object';
+    const newObjects = objects.map(obj => {
+      if (obj.id === parentId) {
+        const subObjectToDelete = obj.subObjects?.find(so => so.id === subObjectId);
+        if (subObjectToDelete) {
+          subObjectName = subObjectToDelete.name;
+        }
+        return {
+          ...obj,
+          subObjects: (obj.subObjects || []).filter(so => so.id !== subObjectId)
+        };
+      }
+      return obj;
+    });
+    saveObjects(newObjects);
+    toast({
+      title: "Sub-object Deleted",
+      description: `"${subObjectName}" has been removed.`,
+    });
+  }, [objects, saveObjects, toast]);
+
+  return { objects, addObject, getObjectById, deleteObject, addSubObject, deleteSubObject, isLoaded, setObjects: saveObjects };
 }

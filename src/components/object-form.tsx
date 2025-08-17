@@ -22,10 +22,11 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 interface ObjectFormProps {
-  onSave: (data: Omit<FormValues, 'id' | 'createdAt'>) => void;
+  onSave: (data: Omit<FormValues, 'id' | 'createdAt' | 'subObjects'>) => void;
+  isSubObjectForm?: boolean;
 }
 
-export default function ObjectForm({ onSave }: ObjectFormProps) {
+export default function ObjectForm({ onSave, isSubObjectForm = false }: ObjectFormProps) {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   const form = useForm<FormValues>({
@@ -66,7 +67,7 @@ export default function ObjectForm({ onSave }: ObjectFormProps) {
           name="imageBase64"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Object Photo</FormLabel>
+              <FormLabel>{isSubObjectForm ? 'Sub-Object' : 'Object'} Photo</FormLabel>
               <FormControl>
                 <div className="relative w-full h-48 border-2 border-dashed rounded-lg flex justify-center items-center text-muted-foreground hover:border-primary transition-colors bg-muted/50">
                   {imagePreview ? (
@@ -96,9 +97,9 @@ export default function ObjectForm({ onSave }: ObjectFormProps) {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Object Name</FormLabel>
+              <FormLabel>{isSubObjectForm ? 'Sub-Object' : 'Object'} Name</FormLabel>
               <FormControl>
-                <Input placeholder="e.g. My Favorite Mug" {...field} />
+                <Input placeholder={isSubObjectForm ? "e.g. Winter Clothes" : "e.g. My Favorite Mug"} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -112,7 +113,7 @@ export default function ObjectForm({ onSave }: ObjectFormProps) {
             <FormItem>
               <FormLabel>Description</FormLabel>
               <FormControl>
-                <Textarea placeholder="Describe the object and where you usually keep it." {...field} />
+                <Textarea placeholder={isSubObjectForm ? "Describe the item." : "Describe the object and where you usually keep it."} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -134,7 +135,7 @@ export default function ObjectForm({ onSave }: ObjectFormProps) {
         />
 
         <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-          Save Object
+          Save {isSubObjectForm ? 'Sub-Object' : 'Object'}
         </Button>
       </form>
     </Form>

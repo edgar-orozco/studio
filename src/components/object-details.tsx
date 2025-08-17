@@ -1,9 +1,9 @@
-import type { TrackableObject } from '@/lib/types';
+import type { TrackableObject, SubObject } from '@/lib/types';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
-import { DialogHeader, DialogTitle, DialogDescription, DialogFooter } from './ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from './ui/dialog';
 import Image from 'next/image';
-import { Trash2, Download } from 'lucide-react';
+import { Trash2, Download, PlusCircle } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,10 +17,16 @@ import {
 } from "@/components/ui/alert-dialog"
 import jsPDF from 'jspdf';
 import { useToast } from '@/hooks/use-toast';
+import { useObjects } from '@/hooks/use-objects';
+import { useState } from 'react';
+import ObjectForm from './object-form';
+import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import { Separator } from './ui/separator';
 
 interface ObjectDetailsProps {
   object: TrackableObject;
   onDelete: () => void;
+  onClose: () => void;
 }
 
 function QRCodeDisplay({ object }: { object: TrackableObject }) {
@@ -72,7 +78,62 @@ function QRCodeDisplay({ object }: { object: TrackableObject }) {
     );
 }
 
-export default function ObjectDetails({ object, onDelete }: ObjectDetailsProps) {
+function SubObjectCard({ subObject, parentId, onDelete }: { subObject: SubObject, parentId: string, onDelete: () => void }) {
+  return (
+    <Card className="overflow-hidden">
+      <CardHeader className="p-0">
+        <div className="aspect-square relative w-full overflow-hidden">
+          <Image
+            src={subObject.imageBase64}
+            alt={subObject.name}
+            fill
+            className="object-cover"
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          />
+        </div>
+      </CardHeader>
+      <CardContent className="p-4">
+        <CardTitle className="text-md font-semibold mb-2 truncate">{subObject.name}</CardTitle>
+        <p className="text-sm text-muted-foreground line-clamp-2">{subObject.description}</p>
+        <div className="flex flex-wrap gap-1 mt-2">
+          {subObject.tags.map(tag => (
+            <Badge key={tag} variant="secondary">{tag}</Badge>
+          ))}
+        </div>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="destructive" size="sm" className="w-full mt-4">
+              <Trash2 className="mr-2 h-4 w-4" /> Delete
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This action cannot be undone. This will permanently delete the sub-object "{subObject.name}".
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={onDelete}>Delete</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </CardContent>
+    </Card>
+  );
+}
+
+
+export default function ObjectDetails({ object, onDelete, onClose }: ObjectDetailsProps) {
+  const [isAddSheetOpen, setAddSheetOpen] = useState(false);
+  const { addSubObject, deleteSubObject } = useObjects();
+
+  const handleAddSubObject = (data: Omit<SubObject, 'id'>) => {
+    addSubObject(object.id, data);
+    setAddSheetOpen(false);
+  }
+
   return (
     <>
       <DialogHeader>
@@ -81,7 +142,7 @@ export default function ObjectDetails({ object, onDelete }: ObjectDetailsProps) 
           Added on {new Date(object.createdAt).toLocaleDateString()}
         </DialogDescription>
       </DialogHeader>
-      <div className="grid gap-4 py-4">
+      <div className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-6">
         <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-muted">
              <Image src={object.imageBase64} alt={object.name} fill className="object-contain" />
         </div>
@@ -92,24 +153,68 @@ export default function ObjectDetails({ object, onDelete }: ObjectDetailsProps) 
           ))}
         </div>
         <QRCodeDisplay object={object} />
+        
+        <Separator className="my-4" />
+
+        <div>
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-lg font-semibold">Sub-Objects</h3>
+             <Dialog open={isAddSheetOpen} onOpenChange={setAddSheetOpen}>
+              <DialogTrigger asChild>
+                <Button size="sm">
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  Add Sub-Object
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-lg">
+                <DialogHeader>
+                  <DialogTitle>Add a New Sub-Object</DialogTitle>
+                  <DialogDescription>
+                    Add an item that is inside "{object.name}".
+                  </DialogDescription>
+                </DialogHeader>
+                <ObjectForm 
+                  onSave={handleAddSubObject}
+                  isSubObjectForm={true}
+                />
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          {object.subObjects && object.subObjects.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {object.subObjects.map(subObj => (
+                <SubObjectCard key={subObj.id} subObject={subObj} parentId={object.id} onDelete={() => deleteSubObject(object.id, subObj.id)} />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-8 text-sm text-muted-foreground bg-muted/50 rounded-lg">
+              <p>No sub-objects yet.</p>
+              <p>Add items inside "{object.name}" to keep track of them.</p>
+            </div>
+          )}
+        </div>
       </div>
-       <DialogFooter className="sm:justify-between">
+       <DialogFooter className="sm:justify-between !mt-6">
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="destructive" size="sm">
-                  <Trash2 className="mr-2 h-4 w-4" /> Delete
+                  <Trash2 className="mr-2 h-4 w-4" /> Delete Parent Object
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
                   <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This action cannot be undone. This will permanently delete the object "{object.name}".
+                    This action cannot be undone. This will permanently delete the object "{object.name}" and all its sub-objects.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={onDelete}>Delete</AlertDialogAction>
+                  <AlertDialogAction onClick={() => {
+                    onDelete();
+                    onClose();
+                  }}>Delete</AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>

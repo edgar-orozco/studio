@@ -150,11 +150,12 @@ export default function Home() {
       </main>
 
       <Dialog open={!!selectedObject} onOpenChange={(isOpen) => !isOpen && setSelectedObject(null)}>
-        <DialogContent className="sm:max-w-lg">
-          {selectedObject && <ObjectDetails object={selectedObject} onDelete={() => {
-            deleteObject(selectedObject.id);
-            setSelectedObject(null);
-          }} />}
+        <DialogContent className="sm:max-w-2xl">
+          {selectedObject && <ObjectDetails 
+            object={selectedObject} 
+            onDelete={() => deleteObject(selectedObject.id)}
+            onClose={() => setSelectedObject(null)}
+          />}
         </DialogContent>
       </Dialog>
     </div>
